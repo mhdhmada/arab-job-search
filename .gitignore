@@ -1,0 +1,26 @@
+# Your personal data stays on your computer. Never remove these lines.
+# my/ holds your profile, CVs, applications, tracker, offers and contracts.
+my/
+*.local.json
+.claude/settings.local.json
+.env
+.env.*
+
+# Generated files
+__pycache__/
+*.pyc
+*.tmp
+*.html.tmp
+
+# Any PDF or Word file outside examples/ is probably personal
+*.pdf
+*.docx
+*.doc
+!examples/**/*.pdf
+
+# Editors and systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

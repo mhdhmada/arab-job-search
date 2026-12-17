@@ -1,0 +1,187 @@
+{
+  "meta": {
+    "language": "en",
+    "translations": {
+      "ar": "profile.ar.json"
+    },
+    "note": "Fictional sample persona for testing. Not a real person. All companies, schools and contacts are made up."
+  },
+  "basics": {
+    "name": "Rana Haddad",
+    "label": "Data Analyst | SQL, Python, Power BI",
+    "email": "rana.haddad@example.com",
+    "phone": "+000 00 000 0000",
+    "url": "https://example.com/rana-haddad",
+    "summary": "Data analyst with 7 years of experience in retail and fintech. Builds dashboards and automated reports that managers use every week, and turns raw sales and payments data into decisions. Fluent in Arabic and English. Looking for a data or business intelligence role in Saudi Arabia, the UAE or remote.",
+    "location": {
+      "city": "Amman",
+      "country": "Jordan",
+      "countryCode": "JO"
+    },
+    "profiles": []
+  },
+  "work": [
+    {
+      "name": "Sample Fintech Ltd.",
+      "position": "Senior Data Analyst",
+      "location": "Amman, Jordan",
+      "startDate": "2022-03",
+      "highlights": [
+        "Built 12 Power BI dashboards for the payments and risk teams, used weekly by 40 managers.",
+        "Cut monthly reporting time from 5 days to 1 day by automating SQL and Python pipelines.",
+        "Designed a churn analysis that helped the retention team reduce card churn by 8% in 2024."
+      ]
+    },
+    {
+      "name": "Example Retail Co.",
+      "position": "Data Analyst",
+      "location": "Amman, Jordan",
+      "startDate": "2019-06",
+      "endDate": "2022-02",
+      "highlights": [
+        "Analysed sales for 35 stores and found slow-moving stock worth 1.2 million JOD.",
+        "Created a weekly sales forecast in Excel and Python with 92% accuracy at store level.",
+        "Trained 15 store managers to read and use the new sales reports."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "institution": "Example University",
+      "location": "Amman, Jordan",
+      "area": "Management Information Systems",
+      "studyType": "Bachelor of Science",
+      "startDate": "2015-09",
+      "endDate": "2019-06",
+      "score": "GPA 3.6 of 4.0"
+    }
+  ],
+  "skills": [
+    {
+      "name": "Data",
+      "keywords": [
+        "SQL",
+        "Python (pandas)",
+        "Excel",
+        "Data cleaning",
+        "A/B testing"
+      ]
+    },
+    {
+      "name": "Business intelligence",
+      "keywords": [
+        "Power BI",
+        "DAX",
+        "Tableau",
+        "Dashboard design"
+      ]
+    },
+    {
+      "name": "Business",
+      "keywords": [
+        "Retail analytics",
+        "Payments",
+        "Stakeholder reporting"
+      ]
+    }
+  ],
+  "languages": [
+    {
+      "language": "Arabic",
+      "fluency": "Native"
+    },
+    {
+      "language": "English",
+      "fluency": "Fluent, IELTS 7.5"
+    }
+  ],
+  "certificates": [
+    {
+      "name": "Microsoft Certified: Power BI Data Analyst Associate",
+      "issuer": "Microsoft",
+      "date": "2023-05"
+    },
+    {
+      "name": "Google Data Analytics Certificate",
+      "issuer": "Google",
+      "date": "2021-11"
+    }
+  ],
+  "projects": [
+    {
+      "name": "Open data dashboard on regional food prices",
+      "startDate": "2024-01",
+      "endDate": "2024-04",
+      "summary": "Personal project: cleaned public price data and published an interactive Power BI report."
+    }
+  ],
+  "custom": {
+    "citizenships": [
+      "JO"
+    ],
+    "residence": {
+      "country": "JO",
+      "status": "citizen"
+    },
+    "workAuthorization": [
+      {
+        "country": "JO",
+        "status": "citizen",
+        "note": "Citizen"
+      },
+      {
+        "country": "SA",
+        "status": "needs_sponsorship",
+        "note": "Needs an employer-sponsored work visa"
+      },
+      {
+        "country": "AE",
+        "status": "needs_sponsorship",
+        "note": "Needs an employer-sponsored work visa"
+      }
+    ],
+    "targets": {
+      "countries": [
+        "SA",
+        "AE",
+        "JO"
+      ],
+      "remote": true,
+      "roles": [
+        "Data Analyst",
+        "Senior Data Analyst",
+        "BI Analyst",
+        "Business Intelligence Developer"
+      ]
+    },
+    "noticePeriod": "1 month",
+    "cvDetails": [
+      {
+        "label": "Nationality",
+        "value": "Jordanian"
+      },
+      {
+        "label": "Notice period",
+        "value": "1 month"
+      }
+    ],
+    "cvStats": [
+      {
+        "value": "7 years",
+        "label": "data analysis in retail and fintech"
+      },
+      {
+        "value": "12",
+        "label": "Power BI dashboards used weekly by 40 managers"
+      },
+      {
+        "value": "92%",
+        "label": "store-level accuracy of the weekly sales forecast"
+      },
+      {
+        "value": "8%",
+        "label": "drop in card churn after her analysis, 2024"
+      }
+    ]
+  }
+}

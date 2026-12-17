@@ -1,0 +1,15 @@
+{
+  "language": "en",
+  "profile": "examples/sample-persona/profile.en.json",
+  "date": "2026-12-16",
+  "recipient": ["Hiring Team", "Example Payments Co.", "Riyadh, Saudi Arabia"],
+  "subject": "Application for Senior Data Analyst (fictional sample posting)",
+  "greeting": "Dear Hiring Team,",
+  "body": [
+    "I am applying for the Senior Data Analyst role at Example Payments Co. I have 7 years of experience in retail and fintech analytics, and I build the kind of payments dashboards and automated reports your posting describes.",
+    "At Sample Fintech Ltd. I built 12 Power BI dashboards for the payments and risk teams, used weekly by 40 managers, and cut monthly reporting from 5 days to 1 day by automating SQL and Python pipelines. My churn analysis helped the retention team reduce card churn by 8% in 2024.",
+    "Your posting asks for strong SQL, Power BI and clear reporting to business teams in Arabic and English. These are the core of my daily work, and I would bring the same habit of measuring results to your analytics team in Riyadh.",
+    "I would welcome the chance to discuss how I can support your payments reporting. Thank you for your time."
+  ],
+  "closing": "Kind regards,"
+}

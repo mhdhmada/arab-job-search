@@ -1,0 +1,47 @@
+/* Cover letter layout for English (ltr) and Arabic (rtl). Plain text layer, no web fonts. */
+
+@page { size: A4; margin: 20mm 20mm 18mm 20mm; }
+
+:root { --ink: #1d232b; --muted: #4a5563; --accent: #0b4f6c; --rule: #c9d3dc; }
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: Calibri, Carlito, "Segoe UI", Arial, Helvetica, sans-serif;
+  font-size: 11pt;
+  line-height: 1.5;
+}
+
+html[dir="rtl"] body {
+  font-family: "Segoe UI", "Geeza Pro", "SF Arabic", "Noto Sans Arabic", Tahoma, Arial, sans-serif;
+  font-size: 11pt;
+  line-height: 1.75;
+}
+
+.sender { border-block-end: 1pt solid var(--rule); padding-block-end: 6pt; margin-block-end: 14pt; }
+
+.sender .name { margin: 0; font-size: 16pt; font-weight: 700; color: var(--accent); }
+
+.sender .contact { margin: 2pt 0 0 0; font-size: 9.5pt; color: var(--muted); }
+
+.sep { color: var(--rule); }
+
+.date { margin: 0 0 12pt 0; }
+
+.recipient { margin: 0 0 12pt 0; }
+
+.recipient p { margin: 0; }
+
+.subject { margin: 0 0 12pt 0; font-weight: 700; }
+
+.body p { margin: 0 0 9pt 0; text-align: start; }
+
+.closing { margin-block-start: 14pt; }
+
+.closing p { margin: 0; }
+
+/* No Latin ligatures: "fi" must stay two letters in the PDF text, or an ATS can miss words such as
+   "certified". Arabic shaping is not affected: Latin runs in Arabic pages sit in <bdi>. */
+html[dir="ltr"] body, bdi { font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0, "dlig" 0; }

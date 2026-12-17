@@ -1,0 +1,24 @@
+Senior Data Analyst
+Example Payments Co. (fictional company for testing)
+Riyadh, Saudi Arabia | Full-time | On-site
+Posted 3 days ago
+
+About the role
+Example Payments Co. is a payments company in Riyadh. We are looking for a Senior Data Analyst to build dashboards and reporting for our payments, risk and merchant teams.
+
+What you will do
+- Build and maintain Power BI dashboards for payments and risk.
+- Write SQL to prepare clean data from our transaction warehouse.
+- Automate monthly reporting with Python.
+- Present findings to business teams in Arabic and English.
+
+Requirements
+- 5+ years in data analysis, ideally in fintech, banking or retail.
+- Strong SQL and Power BI (DAX). Python is a plus.
+- Fluent Arabic and English.
+- Bachelor's degree in a quantitative field or information systems.
+
+We offer
+- Competitive salary with housing and transport allowances.
+- Medical insurance and annual flight ticket.
+- Employment visa sponsorship for the selected candidate.

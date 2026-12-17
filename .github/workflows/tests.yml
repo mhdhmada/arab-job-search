@@ -33,6 +33,13 @@ jobs:
       - name: Install requirements
         run: python -m pip install -r requirements.txt
 
+      # Ubuntu 24.04 blocks the unprivileged user namespaces that Chrome's
+      # sandbox needs, so headless Chrome exits before printing. Allow them on
+      # the runner; the render tool and the tests stay unchanged.
+      - name: Let Chrome's sandbox start (Linux)
+        if: runner.os == 'Linux'
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
       # The PDF tests need Edge or Chrome. GitHub's Windows, macOS and Ubuntu
       # images ship Chrome, so a missing browser is a real failure, not a skip.
       - name: Find a browser for PDF rendering

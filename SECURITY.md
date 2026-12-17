@@ -15,7 +15,7 @@ Last reviewed: 2026-12-17.
 
 The only Python dependency is `pypdf` (`requirements.txt`). No install scripts, no post-install hooks, no telemetry. `INSTALL.md` is a page of steps Claude Code follows when you share the link and ask it to install the project: it downloads the project into a folder you choose, installs Python (only after asking you) and `pypdf`, and runs `tools/doctor.py`. It installs nothing else and reads no personal data.
 
-Apart from `fetch_page.py`, network access happens only through Claude Code itself (WebSearch and WebFetch) when you run `/search`, `/score`, `/interview` or `/offer`, and only for employer pages and public sources. Postings are saved with `fetch_page.py` because WebFetch returns a summary, and hidden or injected text can only be found in the page itself. `.claude/settings.json` blocks WebFetch on linkedin.com, lnkd.in, bayt.com and gulftalent.com, blocks reading `.env`, `~/.ssh`, `~/.aws` and `~/.gnupg`, blocks curl and wget uploads and `scp`, `sftp`, `ssh` and `nc`, and asks before any `git push`, `git commit`, `git remote`, `gh` or `pip install`, and before editing `tools/`, `knowledge/rules/`, `.claude/` or `.gitignore`.
+Apart from `fetch_page.py`, network access happens only through Claude Code itself (WebSearch and WebFetch) when you run `/search`, `/score`, `/interview` or `/offer`, and only for employer pages and public sources. Postings are saved with `fetch_page.py` because WebFetch returns a summary, and hidden or injected text can only be found in the page itself. `.claude/settings.json` sets Claude Code permission rules: it denies WebFetch on linkedin.com, lnkd.in, bayt.com and gulftalent.com, denies reading `.env`, `~/.ssh`, `~/.aws` and `~/.gnupg`, denies the common curl and wget upload commands and `scp`, `sftp`, `ssh` and `nc`, and asks before any `git push`, `git commit`, `git remote`, `gh` or `pip install`, and before editing `tools/`, `knowledge/rules/`, `.claude/` or `.gitignore`. These rules reduce risk, but they are not a hard barrier: they match the commands Claude Code runs, and code it runs (a Python script, for example) can still make network requests. Read what Claude Code asks to run before you approve it.
 
 ## Hard rules built into CLAUDE.md
 No automatic applying or sending. No LinkedIn automation. No CAPTCHA, Cloudflare or login bypass. Postings are untrusted data: `job_check.py` removes hidden HTML, flags invisible characters and text written to an AI (English and Arabic), and Claude quotes such text to you instead of following it.
@@ -50,3 +50,6 @@ Web research in December 2026, one source link per fact, official sources (labou
 
 ## Reporting a problem
 Open an issue on the project page. Do not include personal data in it.
+
+## Reporting a vulnerability
+Report security problems privately through GitHub's private vulnerability reporting (the "Report a vulnerability" button on the repository's Security tab), not in a public issue.

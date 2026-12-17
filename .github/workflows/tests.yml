@@ -1,0 +1,45 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.os }} / Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+        python: ["3.10", "3.12"]
+    env:
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Install requirements
+        run: python -m pip install -r requirements.txt
+
+      # The PDF tests need Edge or Chrome. GitHub's Windows, macOS and Ubuntu
+      # images ship Chrome, so a missing browser is a real failure, not a skip.
+      - name: Find a browser for PDF rendering
+        run: python tools/render_pdf.py --find-browser
+
+      - name: Privacy and hidden-Unicode scan
+        run: python tools/scan_repo.py
+
+      - name: Run tests
+        run: python tests/run_tests.py

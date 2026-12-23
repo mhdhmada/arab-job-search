@@ -92,15 +92,22 @@ def fmt_date_long(value: str, lang: str) -> str:
     return f"{d:02d}/{m:02d}/{y}"
 
 
+# "الله" and "لله" at the end of a word ("عبدالله"): many fonts draw them as one joined glyph.
+ALLAH_WORD = re.compile("\u0644\u0644\u0647(?![\u0621-\u0652])")
+
+
 def page_html(lang: str, title: str, body: str, css_file: str, theme: str | None = None) -> str:
     direction = "rtl" if lang == "ar" else "ltr"
     css = (TEMPLATES / css_file).read_text(encoding="utf-8")
     theme_attr = f' data-theme="{esc(theme)}"' if theme else ""
+    # Chrome's PDF reader copies a glyph that holds several letters backwards, so such a page draws
+    # "الله" letter by letter. The whole page, not only the word: a separate run would change the word order.
+    body_attr = ' class="letters"' if lang == "ar" and ALLAH_WORD.search(body) else ""
     return (
         "<!DOCTYPE html>\n"
         f'<html lang="{lang}" dir="{direction}"{theme_attr}>\n<head>\n<meta charset="utf-8">\n'
         f"<title>{esc(title)}</title>\n<style>\n{css}\n</style>\n</head>\n"
-        f"<body>\n{body}\n</body>\n</html>\n"
+        f"<body{body_attr}>\n{body}\n</body>\n</html>\n"
     )
 
 

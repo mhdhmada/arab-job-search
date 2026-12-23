@@ -32,6 +32,8 @@ try:
 except ImportError:  # pragma: no cover
     sys.exit("pypdf is missing. Run: python -m pip install pypdf")
 
+from pdf_text_fix import count_arabic_labels  # noqa: E402
+
 PRESENTATION = re.compile("[\uFB50-\uFDFF\uFE70-\uFEFF]")
 LIGATURES = re.compile("[\uFB00-\uFB06]")
 ARABIC_INDIC = re.compile("[\u0660-\u0669\u06F0-\u06F9]")
@@ -165,6 +167,11 @@ def check(pdf: Path, profile: dict | None = None, max_pages: int = 2,
             notes.append("Minor: not found as separate words: " + ", ".join(sorted(set(missing))))
         notes.append(f"Key words found: {len(words) - len(missing)}/{len(words)}")
 
+    if lang == "ar":
+        labels = count_arabic_labels(pdf)
+        if labels:
+            notes.append(f"{labels} Arabic letter group(s) may be copied backwards from Chrome's PDF viewer. "
+                         "Run tools/pdf_text_fix.py on the PDF, or use Segoe UI.")
     if lang in HEADINGS:
         positions = [(flat.find(h), h) for h in HEADINGS[lang] if flat.find(h) >= 0]
         if positions != sorted(positions):

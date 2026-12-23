@@ -75,6 +75,10 @@ html[dir="rtl"] body {
 /* No Latin ligatures: "fi" must stay two letters in the PDF text. */
 html[dir="ltr"] body, bdi { font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0, "dlig" 0; }
 
+/* Set by page_html when an Arabic page holds the word "الله": no joined glyph for it, so Chrome's
+   PDF reader does not copy it backwards. */
+html[dir="rtl"] body.letters { font-feature-settings: "liga" 0; }
+
 .page {
   width: 210mm;
   min-height: 296mm;

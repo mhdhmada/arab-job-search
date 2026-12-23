@@ -211,7 +211,8 @@ def check(text: str, profile: dict, facts: str = "", job_search_ok=(), private=(
             notes.append(f"{head}: {tags} hashtags. Up to {MAX_HASHTAGS} is enough.")
         m = JOB_SEARCH.search(plain)
         if m and has_job and norm(head) not in ok_heads:
-            problems.append(f'{head}: "{' '.join(m.group(0).split())}" tells everyone the user is looking for work, and the profile has a current job. '
+            shown = " ".join(m.group(0).split())
+            problems.append(f'{head}: "{shown}" tells everyone the user is looking for work, and the profile has a current job. '
                             f'Ask whether the employer may see it. If yes, run again with --job-search-ok "{head}". If not, take it out. '
                             "If the sentence is about something else, reword it.")
     return problems, notes, sizes

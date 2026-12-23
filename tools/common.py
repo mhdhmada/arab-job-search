@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 TEMPLATES = ROOT / "templates"
 PRIVATE = ROOT / "my"  # everything personal lives here; .gitignore keeps it out of git
 
-PRIVATE_DIRS = ["profile", "profile/source", "cv", "jobs", "interviews", "offers", "contracts"]
+PRIVATE_DIRS = ["profile", "profile/source", "cv", "linkedin", "jobs", "interviews", "offers", "contracts"]
 
 
 def utf8_console() -> None:

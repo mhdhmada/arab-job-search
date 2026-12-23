@@ -29,6 +29,7 @@ sys.path.insert(0, str(TOOLS))
 
 import build_cv  # noqa: E402
 import build_letter  # noqa: E402
+import check_linkedin  # noqa: E402
 import check_pdf  # noqa: E402
 import job_check  # noqa: E402
 import pdf_text_fix  # noqa: E402
@@ -44,7 +45,7 @@ SAMPLE = ROOT / "examples" / "sample-persona"
 FIX = ROOT / "tests" / "fixtures"
 COUNTRIES = ["sa", "ae", "kw", "qa", "bh", "om", "eg", "jo", "lb", "iq", "ps", "sy", "ma", "dz", "tn", "ly", "mr"]
 SECTIONS = ["## 1. ", "## 2. ", "## 3. ", "## 4. ", "## 5. ", "## 6. ", "## 7. ", "## المصادر"]
-COMMANDS = ["start", "profile", "cv", "search", "score", "tailor", "track", "interview", "offer", "contract", "onboard"]
+COMMANDS = ["start", "profile", "cv", "linkedin", "search", "score", "tailor", "track", "interview", "offer", "contract", "onboard"]
 
 
 def quiet(fn, *args, **kwargs):
@@ -251,6 +252,93 @@ class TestJobCheck(unittest.TestCase):
         self.assertEqual(report["freshness"]["age_days"], 6)
 
 
+class TestLinkedIn(unittest.TestCase):
+    def setUp(self):
+        self.profile = load_json(SAMPLE / "profile.en.json")
+
+    def problems(self, draft, facts="", ok=(), profile=None, private=()):
+        return check_linkedin.check(draft, profile or self.profile, facts, ok, private)[0]
+
+    def assertProblem(self, draft, part, **kw):
+        found = self.problems(draft, **kw)
+        self.assertTrue(any(part in p for p in found), f"{part!r} not in {found}")
+
+    def test_samples_pass(self):
+        files = sorted((SAMPLE / "linkedin").glob("*.md"))
+        self.assertGreaterEqual(len(files), 3)
+        for path in files:
+            lang = path.stem.rsplit(".", 1)[-1]
+            code, out = quiet(check_linkedin.main, [str(path), "--profile", str(SAMPLE / f"profile.{lang}.json")])
+            self.assertEqual(code, 0, out)
+            self.assertIn("0 note(s)", out)
+
+    def test_limits(self):
+        for head, limit in (("Headline", 220), ("About", 2600), ("Experience: Data Analyst | Example Retail Co.", 2000), ("Post: x", 3000)):
+            self.assertEqual(self.problems(f"## {head}\n" + "a" * limit), [], head)
+            self.assertProblem(f"## {head}\n" + "a" * (limit + 1), "1 over the limit")
+        self.assertEqual(check_linkedin.length("a\U0001F600"), 3)
+        many = json.loads(json.dumps(self.profile))
+        many["skills"].append({"name": "x", "keywords": [f"skill{chr(97 + i // 26)}{chr(97 + i % 26)}" for i in range(101)]})
+        self.assertProblem("## Skills\n" + "\n".join("- " + k for k in many["skills"][-1]["keywords"]), "101 skills", profile=many)
+
+    def test_facts_only_from_the_user(self):
+        self.assertProblem("## About\nI saved 250,000 USD.", "250000")
+        self.assertEqual(self.problems("## About\nI saved 250,000 USD.", facts="- Result: saved 250000 USD"), [])
+        self.assertProblem("## Post: x\nWe fixed 17 reports.", "17", facts="told on 2026-12-17")
+        self.assertProblem("## Skills\n- SQL\n- Kubernetes", "Kubernetes")
+        self.assertProblem("## Skills\n- managers", "managers")
+        self.assertProblem("## Skills\n- R", '"R"', facts="R: the user does not use it")
+        self.assertProblem("## Post: x\nI found stock worth 1.2 million JOD.", "does not want public", private=["1.2"])
+        self.assertEqual(self.problems("## Post: x\nI found slow-moving stock.", private=["1.2", "Example Retail Co."]), [])
+        self.assertProblem("## Skills\n- SQL\n- sql", "listed twice")
+        self.assertProblem("## Experience: Head of Data | Sample Fintech Ltd.\nWork.", "exactly this title")
+
+    def test_style(self):
+        for text, part in (("Fast \u2014 and clear", "dash"), ("Done!", "exclamation"), ("Good \U0001F680", "emoji"),
+                           ("**Bold**", "Markdown"), ("[add: result]", "placeholder"), ("\u0661\u0662 dashboards", "Arabic-Indic"),
+                           ("Comment SQL below and I will send it", "bait"), ("Agree?", "bait"), ("اكتب كلمة تقرير وأرسله لك", "bait"),
+                           ("منشن صديقك", "bait"), ("ما رأيكم؟", "bait"), ("تابعني للمزيد", "bait")):
+            self.assertProblem("## Post: x\n" + text, part)
+        for text in ("I write reports for managers.", "شاركت في تدريب المدراء.", "I wrote comments in the SQL code."):
+            self.assertEqual(self.problems("## Post: x\n" + text), [], text)
+        self.assertProblem("## Notes\nhello", "unknown heading")
+        self.assertProblem("no headings", "No")
+        self.assertProblem("## Post: x\nA\n## Post: x\nB", "more than once")
+        self.assertProblem("## Post:\nA", "short name")
+        _, notes, _ = check_linkedin.check("## Post: x\nPassionate analyst, rana.haddad@example.com", self.profile)
+        self.assertEqual(len(notes), 2, notes)
+        _, notes, _ = check_linkedin.check("Hi\n## Headline\nHead of AI", self.profile)
+        for part in ("before the first heading", "no job title", "About: not in", "Data Analyst | Example Retail Co.: not in"):
+            self.assertTrue(any(part in n for n in notes), (part, notes))
+
+    def test_job_search_needs_a_yes(self):
+        for text in ("Looking for a data role in Saudi Arabia.", "Open to work", "Exploring new opportunities in Riyadh",
+                     "Ready to relocate to Riyadh", "I am on the job market", "Looking for my next challenge",
+                     "Interested in roles in Saudi Arabia", "Open for new opportunities", "Looking for a new\nrole",
+                     "أبحث عن وظيفة في تحليل البيانات", "أنا أبحث حاليا وبجدية عن فرصة في الرياض", "أرغب في الانتقال إلى الرياض",
+                     "هدفي القادم وظيفة في الرياض", "جاهزة للانتقال إلى الرياض", "أتطلع إلى فرصة جديدة",
+                     "مهتمة بوظائف في السعودية", "متاحة لبدء العمل بعد شهر"):
+            draft = "## About\n" + text
+            self.assertProblem(draft, "looking for work")
+            self.assertEqual(self.problems(draft, ok=["About"]), [], text)
+            self.assertProblem(draft, "looking for work", ok=["Post: x"])
+        for text in ("I was looking for a pattern in the sales data.", "I was looking for a way to make the report work faster.",
+                     "The script is looking for errors in work orders.", "كنت أبحث عن خطأ في عمل المعادلة.", "كنت أبحث عن دور كل عمود."):
+            self.assertEqual(self.problems("## Post: x\n" + text), [], text)
+        present = json.loads(json.dumps(self.profile))
+        present["work"][0]["endDate"] = "Present"
+        self.assertProblem("## About\nOpen to work", "looking for work", profile=present)
+        free = json.loads(json.dumps(self.profile))
+        free["work"][0]["endDate"] = "2026-10"
+        self.assertEqual(self.problems("## About\nOpen to work", profile=free), [])
+
+    def test_no_network_and_rule_kept(self):
+        code = (TOOLS / "check_linkedin.py").read_text(encoding="utf-8")
+        self.assertIsNone(re.search(r"^\s*(?:import|from) (?:urllib|http|socket|requests|subprocess|webbrowser)", code, re.M))
+        text = (ROOT / ".claude" / "commands" / "linkedin.md").read_text(encoding="utf-8")
+        self.assertIn("You never open, fetch, log in to, search or post on linkedin.com", text)
+
+
 class TestTracker(Base):
     def test_flow(self):
         f = str(self.tmp / "tracker.csv")
@@ -322,6 +410,16 @@ class TestRepoContent(unittest.TestCase):
                 self.assertTrue((TOOLS / tool).is_file(), f"{name} uses missing tools/{tool}")
             for guide in re.findall(r"knowledge/guides/([a-z-]+\.md)", text):
                 self.assertTrue((ROOT / "knowledge" / "guides" / guide).is_file(), f"{name} uses missing {guide}")
+
+    def test_command_list_is_complete(self):
+        files = sorted(p.stem for p in (ROOT / ".claude" / "commands").glob("*.md"))
+        self.assertEqual(files, sorted(COMMANDS))
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn(f"## الرحلة في {len(COMMANDS)} أمرا", readme)
+        self.assertEqual(re.findall(r"^\| `/([a-z]+)` \|", readme, re.M), COMMANDS)
+        claude = (ROOT / "CLAUDE.md").read_text(encoding="utf-8")
+        for name in COMMANDS:
+            self.assertIn(f"`/{name}`", claude)
 
     def test_settings_json(self):
         settings = json.loads((ROOT / ".claude" / "settings.json").read_text(encoding="utf-8"))

@@ -26,6 +26,6 @@ Where section 7 says a step is not verified, list it under "تحقق من هذا
 Write a short plan in Arabic: weeks 1 to 2 (people, tools, expectations), weeks 3 to 6 (first small win), weeks 7 to 12 (one measurable result), plus a probation reminder with its length from the contract. Use `knowledge/guides/onboarding.md`.
 
 ## Step 4: close the search
-- Suggest withdrawing other open applications politely (offer to draft a short note) and updating LinkedIn yourself.
+- Suggest withdrawing other open applications politely (offer to draft a short note) and updating LinkedIn themselves (`/linkedin` can draft the text).
 - `python tools/tracker.py list --open`, then mark the others `withdrawn` when the user confirms.
 - Congratulate them in one line.

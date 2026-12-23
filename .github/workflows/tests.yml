@@ -35,6 +35,10 @@ jobs:
       - name: Install requirements
         run: python -m pip install -r requirements.txt
 
+      # Test only: reads the Arabic PDFs with the PDF engine inside Chrome. Users do not need it.
+      - name: Install PDFium for the copy test
+        run: python -m pip install pypdfium2==5.14.0
+
       # The PDF tests need Edge or Chrome. GitHub's Windows image ships both,
       # so a missing browser is a real failure, not a skip.
       - name: Find a browser for PDF rendering

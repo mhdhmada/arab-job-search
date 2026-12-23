@@ -3,6 +3,9 @@
 
 Needs Python 3.10+, pypdf and Microsoft Edge or Google Chrome. Writes only to a
 temporary folder (and never to my/). Uses no network.
+
+Optional: with pypdfium2 installed (python -m pip install pypdfium2), the tests
+also read the Arabic PDFs with PDFium, the PDF engine inside Chrome.
 """
 
 from __future__ import annotations
@@ -31,6 +34,11 @@ import job_check  # noqa: E402
 import pdf_text_fix  # noqa: E402
 import tracker  # noqa: E402
 from common import load_json  # noqa: E402
+
+try:
+    import pypdfium2
+except ImportError:
+    pypdfium2 = None
 
 SAMPLE = ROOT / "examples" / "sample-persona"
 FIX = ROOT / "tests" / "fixtures"
@@ -124,6 +132,68 @@ class TestPdfTextFix(unittest.TestCase):
         self.assertEqual(fixed["0003"], "ل")
         rebuilt, _ = pdf_text_fix.parse_cmap(pdf_text_fix.build_cmap(fixed, "1 begincodespacerange\n<0000> <FFFF>\nendcodespacerange"))
         self.assertEqual(rebuilt, fixed)
+
+
+class TestChromeCopy(Base):
+    """Arabic words must be copied in the right letter order from Chrome's PDF viewer (PDFium)."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        doc = load_json(SAMPLE / "profile.ar.json")
+        # A joined "الله" glyph holds four letters; "تقارير" and "فريق" once got a space inside.
+        doc["basics"]["name"] = "عبدالله الشريف"
+        doc["work"][0]["highlights"].append("نسقت مع فريق شركة الشرق على تقارير المبيعات والحمد لله.")
+        profile = cls.tmp / "chrome.json"
+        profile.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
+        letter = SAMPLE / "job-001" / "letter.ar.json"
+        cls.built = [
+            (cls.tmp / "ats.pdf", quiet(build_cv.build, profile, cls.tmp / "ats.pdf")[0], doc),
+            (cls.tmp / "designed.pdf", quiet(build_cv.build, profile, cls.tmp / "designed.pdf", 2, False, None, "designed", "emerald")[0], doc),
+            (cls.tmp / "letter.pdf", quiet(build_letter.build, letter, cls.tmp / "letter.pdf")[0], {"body": load_json(letter)["body"]}),
+        ]
+
+    def test_no_labels_left(self):
+        for pdf, code, _ in self.built:
+            self.assertEqual(code, 0, pdf.name)
+            self.assertEqual(pdf_text_fix.count_arabic_labels(pdf), 0, pdf.name)
+
+    @unittest.skipUnless(pypdfium2, "pypdfium2 is not installed: the PDFs were not read with Chrome's PDF engine")
+    def test_words_in_pdfium(self):
+        arabic = re.compile("[\u0621-\u064A]+")
+        for pdf, _, doc in self.built:
+            document = pypdfium2.PdfDocument(str(pdf))
+            try:
+                text = "\n".join(page.get_textpage().get_text_bounded() for page in document)
+            finally:
+                document.close()
+            _, words = check_pdf.tokens_from_profile(build_cv.strip_diacritics(doc))
+            wanted = {w for word in words for w in arabic.findall(word)}
+            self.assertGreater(len(wanted), 60, pdf.name)
+            self.assertEqual(sorted(wanted - set(arabic.findall(text))), [], pdf.name)
+
+    def test_letters_joined_in_place(self):
+        widths = {b"F1": ({1: 500.9, 2: 250.0}, 1000.0)}
+        head = b"/F1 10 Tf\n1 0 0 -1 5 6 Tm\n"
+        run = b"BT\n/ReversedChars BMC\n" + head + b"<0001> Tj\n6.009 0 Td <0002> Tj\n<0001> Tj\nEMC\nET\n"
+        data, fonts = pdf_text_fix.join_letters(run, widths)
+        # Second letter at 6.009 (a 1 pt gap after a 5 pt letter), third right behind it.
+        self.assertEqual(data, b"BT\n/ReversedChars BMC\n" + head + b"[<0001> -100.9 <00020001>] TJ\nEMC\nET\n")
+        self.assertEqual(fonts, {b"F1"})
+        odd = run.replace(b"6.009 0 Td", b"6.009 3 Td")  # a run that moves up or down is left alone
+        self.assertEqual(pdf_text_fix.join_letters(odd, widths), (odd, set()))
+
+    def test_label_is_kept_when_it_adds_something(self):
+        def label(text, code):
+            return b"/Span<</ActualText <FEFF" + text.encode("utf-16-be").hex().upper().encode() + b"> >> BDC\n" + code + b"EMC\n"
+        maps = {b"F1": ({"0001": "س", "0002": "الله"}, 4), b"F2": ({"0001": "م"}, 4)}
+        same = label("س", b"/F1 14 Tf\n1 0 0 -1 5 6 Tm\n<0001> Tj\n")
+        after = label("س", b"5.5 0 Td <0001> Tj\n")  # the font set inside the first label still counts
+        kept = [label("م", b"<0001> Tj\n"), label("الله", b"<0002> Tj\n"), label("ن", b"<0009> Tj\n"),
+                label("a", b"<0001> Tj\n")]
+        data, removed = pdf_text_fix.drop_letter_labels(b"BT\n" + same + after + b"".join(kept) + b"ET\n", maps)
+        self.assertEqual(removed, 2)
+        self.assertEqual(data, b"BT\n/F1 14 Tf\n1 0 0 -1 5 6 Tm\n<0001> Tj\n5.5 0 Td <0001> Tj\n" + b"".join(kept) + b"ET\n")
 
 
 class TestJobCheck(unittest.TestCase):

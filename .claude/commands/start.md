@@ -9,7 +9,7 @@ Goal: check the computer, learn the user's situation in a few questions, create 
 ## Step 1: welcome and privacy (one short message)
 Explain in 4 or 5 lines:
 - what this system does: from no CV to a signed contract, step by step;
-- it never applies or sends anything for them, and it never logs in to LinkedIn;
+- it never applies or sends anything for them, and it never logs in to LinkedIn or posts there (`/linkedin` only drafts text that they paste);
 - everything personal is saved only on their computer, in the `my/` folder, which git ignores;
 - if they put this project on GitHub, a fork is public: never commit `my/`, and run `python tools/scan_repo.py` before any push;
 - it is not legal advice.
@@ -41,4 +41,4 @@ Run `python tools/doctor.py` (if `python` is not found, try `py`). If there is a
 ## Step 5: next step
 - Has a CV or LinkedIn PDF: tell them to run `/profile` and attach or give the file path. For LinkedIn: open your own profile, click "More" (or "Resources"), then "Save to PDF".
 - Has nothing: run `/profile` and choose the interview; it takes about 20 minutes.
-Then show the journey: `/profile`, `/cv`, `/search`, `/score`, `/tailor`, `/track`, `/interview`, `/offer`, `/contract`, `/onboard`.
+Then show the journey: `/profile`, `/cv`, `/linkedin` (optional), `/search`, `/score`, `/tailor`, `/track`, `/interview`, `/offer`, `/contract`, `/onboard`.

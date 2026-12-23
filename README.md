@@ -7,6 +7,7 @@
 ## ماذا يفعل
 - يبني ملفك المهني من مقابلة قصيرة، أو من سيرتك الحالية، أو من ملف PDF تنزله من لينكدإن.
 - يصنع سيرتك الذاتية PDF بالعربية أو الإنجليزية أو كليهما، حسب اختيارك، وبشكلين: سيرة بسيطة متوافقة مع أنظمة التوظيف (ATS) للتقديم عبر المواقع، وسيرة مصممة بثلاثة ألوان ترسلها لشخص. ثم يقرأ النص من كل ملف ليتأكد أن أنظمة التوظيف تستطيع قراءته.
+- يكتب نصوص حسابك في لينكدإن (العنوان، النبذة، الخبرة، المهارات) ومسودات منشورات من خبرتك الحقيقية، وأنت تنسخها وتلصقها بنفسك.
 - يبحث عن وظائف حسب بلد إقامتك والبلد الذي تريده: دول الخليج الست، مصر، الأردن، لبنان، العراق، فلسطين، سوريا، دول المغرب العربي، والعمل عن بعد.
 - يفحص كل إعلان قبل أن تتعب عليه: هل هو للمواطنين فقط، هل يحتاج كفالة، هل هو قديم أو مغلق، هل فيه علامات احتيال، هل فيه نص مخفي موجه للذكاء الاصطناعي.
 - يعطي كل وظيفة درجة توافق من 100، ثم يجهز سيرة ورسالة تغطية خاصة بها.
@@ -18,7 +19,7 @@
 
 ## ما لا يفعله أبدا
 - لا يقدّم على أي وظيفة، ولا يرسل أي رسالة باسمك. هو يجهّز، وأنت ترسل.
-- لا يدخل إلى لينكدإن ولا يسحب منه شيئا. يعطيك رابط بحث تفتحه بنفسك.
+- لا يدخل إلى لينكدإن، ولا يسحب منه شيئا، ولا ينشر فيه. يكتب لك النص في ملف على جهازك، ويعطيك رابط بحث تفتحه بنفسك.
 - لا يتجاوز CAPTCHA أو Cloudflare. مواقع مثل Bayt وGulfTalent تفتحها أنت وتلصق نص الإعلان.
 - لا يخترع أي معلومة، لا في سيرتك ولا عن أي بلد.
 - ليس استشارة قانونية أو مالية.
@@ -27,6 +28,7 @@
 - ويندوز 10 أو 11. (الأدوات تبحث عن المتصفح على ماك ولينكس أيضا، لكن الاختبار تم على ويندوز.)
 - **اشتراك مدفوع في Claude يشمل Claude Code** (Pro أو Max أو Team أو Enterprise) أو حساب Console. الخطة المجانية في claude.ai لا تشمل Claude Code.
 - بايثون 3.10 أو أحدث، ومكتبة pypdf، ومتصفح Edge (موجود في ويندوز) أو Chrome. يثبتها Claude لك إذا طلبت منه.
+- الاختبارات تعمل تلقائيا على ويندوز (بايثون 3.10 و 3.12) مع كل تعديل على المشروع.
 
 ## التثبيت: اطلب من Claude
 1. افتح Claude Code: تطبيق Claude على الكمبيوتر (تبويب Code)، أو `claude` في الطرفية. طريقة تثبيته في [القسم 5 من الدليل](docs/install-ar.md#5-claude-code).
@@ -52,12 +54,13 @@ claude
 ```
 ثم اكتب `/start`.
 
-## الرحلة في 11 أمرا
+## الرحلة في 12 أمرا
 | الأمر | ماذا يفعل | أين يحفظ |
 |---|---|---|
 | `/start` | يفحص جهازك ويسألك عن وضعك وأهدافك | `my/profile/settings.json` |
 | `/profile` | يبني ملفك من سيرتك أو من مقابلة | `my/profile/` |
 | `/cv` | سيرتك PDF بالعربية أو الإنجليزية أو كليهما، بشكلين: ATS ومصممة | `my/cv/` |
+| `/linkedin` | نصوص حسابك في لينكدإن ومسودات منشورات، تنسخها بنفسك | `my/linkedin/` |
 | `/search` | يبحث عن وظائف في البلدان التي اخترتها | `my/jobs/` و `my/tracker.csv` |
 | `/score` | يفحص الإعلان ويقيّم التوافق | `my/jobs/<id>/score.md` |
 | `/tailor` | سيرة ورسالة تغطية لوظيفة محددة | `my/jobs/<id>/` |
@@ -91,6 +94,7 @@ claude
 شكل النتيجة قبل أن تثبت أي شيء:
 - سيرة ATS: [بالإنجليزية](examples/sample-persona/output/cv-en.pdf)، [بالعربية](examples/sample-persona/output/cv-ar.pdf).
 - السيرة المصممة (لون emerald): [بالإنجليزية](examples/sample-persona/output/cv-designed-en.pdf)، [بالعربية](examples/sample-persona/output/cv-designed-ar.pdf).
+- نصوص لينكدإن: [الحساب بالإنجليزية](examples/sample-persona/linkedin/profile.en.md)، [الحساب بالعربية](examples/sample-persona/linkedin/profile.ar.md)، [منشوران](examples/sample-persona/linkedin/posts.ar.md).
 - رسالة التغطية: [بالإنجليزية](examples/sample-persona/output/letter-en.pdf)، [بالعربية](examples/sample-persona/output/letter-ar.pdf).
 
 ### أي سيرة ترسل؟
@@ -126,9 +130,9 @@ python tests/run_tests.py
 
 ## English
 
-**arab-job-search** is an Arabic-first job-search system that runs inside Claude Code. It takes a job seeker from no CV to a signed contract: profile from an interview or an existing CV, CVs in Arabic, English or both, each in two styles (a one-column ATS CV for online portals, and a designed CV in three colour themes for sending to a person; every PDF is checked by extracting its text), job search for the six GCC countries, Egypt, the Levant, Iraq, the Maghreb and remote work, posting checks (nationals-only, visa sponsorship, stale or closed postings, scam signals, hidden prompt injection), fit scoring, tailored CVs and cover letters, an application tracker with follow-up drafts, interview prep with mock interviews, offer evaluation and negotiation drafts, contract review against each country's labour-law basics, and post-signing steps.
+**arab-job-search** is an Arabic-first job-search system that runs inside Claude Code. It takes a job seeker from no CV to a signed contract: profile from an interview or an existing CV, CVs in Arabic, English or both, each in two styles (a one-column ATS CV for online portals, and a designed CV in three colour themes for sending to a person; every PDF is checked by extracting its text), LinkedIn profile text and post drafts that you copy and paste yourself, job search for the six GCC countries, Egypt, the Levant, Iraq, the Maghreb and remote work, posting checks (nationals-only, visa sponsorship, stale or closed postings, scam signals, hidden prompt injection), fit scoring, tailored CVs and cover letters, an application tracker with follow-up drafts, interview prep with mock interviews, offer evaluation and negotiation drafts, contract review against each country's labour-law basics, and post-signing steps.
 
-- It never applies or sends anything for you, never automates LinkedIn, and never bypasses a CAPTCHA, Cloudflare or a login.
+- It never applies or sends anything for you, never opens, reads or posts on LinkedIn (it only drafts text in a local file), and never bypasses a CAPTCHA, Cloudflare or a login.
 - Country guides cite a source for every fact (as of 2026-12-16). They are not legal advice.
 - Personal data stays in `my/`, which git ignores. A GitHub fork is public: run `python tools/scan_repo.py` before any push.
 - Requires a paid Claude plan that includes Claude Code (Pro, Max, Team or Enterprise) or a Console account, Python 3.10+, `pypdf`, and Microsoft Edge or Google Chrome. Tested on Windows.

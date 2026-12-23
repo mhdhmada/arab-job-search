@@ -33,4 +33,4 @@ If a check FAILS, fix the cause in the profile (never edit or skip the check) an
 - The check result in one line (pages, all key words readable).
 - They can change the theme any time: say the new one and you save it in `settings.json` and rebuild.
 
-Ask them to confirm names, dates and numbers. Fix and rebuild until they are happy. Then suggest `/search`.
+Ask them to confirm names, dates and numbers. Fix and rebuild until they are happy. Then suggest `/search`, or `/linkedin` first if they want their LinkedIn text to match the CV.
